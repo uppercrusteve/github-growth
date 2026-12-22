@@ -96,7 +96,9 @@ function renderCoreMetrics(snapshot) {
   const repoDelta = hist && hist.repos_delta !== null && hist.repos_delta !== undefined ? `，较基线 ${signed(hist.repos_delta)}` : "";
   lines.push(`- 快照：${snapshot.captured_at} · 状态：${statusLabel}`);
   lines.push(`- 自有非 fork 仓库：${snapshot.totals.repos} 个${repoDelta} · Open issues（API 计数，含 PR）：${snapshot.totals.open_issues}`);
-  lines.push("- 口径：Stars / Forks 为自有非 fork 仓库合计；历史基线是 2026-12-22 的 5 / 2。");
+  lines.push(hist
+    ? `- 口径：Stars / Forks 为自有非 fork 仓库合计；历史基线是 ${hist.basis_date || "未知日期"} 的 ${hist.baseline_stars} / ${hist.baseline_forks}。`
+    : "- 口径：Stars / Forks 为自有非 fork 仓库合计；本次运行未加载历史基线。");
   lines.push("");
   return lines;
 }
@@ -518,7 +520,7 @@ export function buildFailureReport({ date, attempts }) {
     "- 今日尚无成功快照，因此不给出 Stars / Forks 数值（不使用 0 替代）。",
     `- 最近失败：${mdSafe(latest?.captured_at || "未知时间", 40)} · 环节 ${mdSafe(fatal.scope || "unknown", 40)} · ${err.http_status ? `HTTP ${err.http_status}` : "无 HTTP 状态"}${err.kind ? `，${mdSafe(err.kind, 30)}` : ""}${err.message ? `：${mdSafe(err.message, 160)}` : ""}`,
     `- 当日失败尝试：${attempts.length} 次；详情见 data/failed/ 与 logs/last_run.json。`,
-    "- 恢复：检查 github_token 有效性与网络后，运行 `snapshot --date " + date + "`，再运行 `report --date " + date + "`；或等待下一次 09:05 计划任务。",
+    "- 恢复：检查 github_token 有效性与网络后，运行 `snapshot --date " + date + "`，再运行 `report --date " + date + "`；或等待下一次计划任务（若已配置）。",
     "",
     "## 下一步增长实验（最多 3 个）",
     "",

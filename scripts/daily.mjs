@@ -6,10 +6,8 @@ import { fileURLToPath } from "node:url";
 import { runDaily } from "../src/lib/pipeline.mjs";
 
 const root = process.env.GITHUB_GROWTH_ROOT ? path.resolve(process.env.GITHUB_GROWTH_ROOT) : path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const secretsPath = process.env.GITHUB_GROWTH_SECRETS || path.resolve(root, "..", "repo-steward", "secrets.local.json");
 const { result, exitCode } = await runDaily({
   projectRoot: root,
-  secretsPath,
   apiBase: process.env.GITHUB_GROWTH_API_BASE || undefined,
   date: process.env.GITHUB_GROWTH_DATE || undefined,
 });

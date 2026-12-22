@@ -62,6 +62,7 @@ test("report on partial first snapshot is explicit about gaps, shows only real t
     assert.ok(md.includes("| Stars | 3 | —（首次运行） | —（当日首份） | +2 |"));
     assert.ok(md.includes("| Forks | 1 | —（首次运行） | —（当日首份） | 0 |"));
     assert.ok(md.includes("状态：部分可用（2 项 API 读取失败）"));
+    assert.ok(md.includes("历史基线是 2026-12-20 的 1 / 1。"), "baseline sentence must follow the loaded baseline instead of hard-coded numbers");
     assert.ok(md.includes("首次快照，无更早快照可比"));
     assert.ok(md.includes("已知外部 stargazers 2 位：alpha/alice（2026-12-20）；alpha/bob（2026-12-21）"));
     assert.ok(md.includes("外部 forks 1 个：carol/alpha（2026-12-19）"));

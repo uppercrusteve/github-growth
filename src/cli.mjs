@@ -13,9 +13,6 @@ import { isValidDate, localDate, redact } from "./lib/util.mjs";
 
 const SRC_DIR = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_ROOT = path.resolve(SRC_DIR, "..");
-const DEFAULT_SECRETS = process.env.GITHUB_GROWTH_SECRETS
-  || path.resolve(DEFAULT_ROOT, "..", "repo-steward", "secrets.local.json");
-
 const HELP = `github-growth ledger
 
 Usage (run with local node, working directory = project root):
@@ -23,17 +20,18 @@ Usage (run with local node, working directory = project root):
   node src/cli.mjs report     [--date YYYY-MM-DD]   build Chinese brief -> outbox/<date>.md
   node src/cli.mjs daily      [--date YYYY-MM-DD]   snapshot + report + logs/last_run.json (scheduled entry)
   node src/cli.mjs status     [--date YYYY-MM-DD] [--json]
-  node src/cli.mjs experiment add --repo R --action "..." --hypothesis "..." [--metric stars] [--window 7] [--date D]
+  node src/cli.mjs experiment add --repo R --action "..." --hypothesis "..." [--metric stars] [--window 7] [--notes "..."] [--date D]
   node src/cli.mjs experiment list [--json]
 
 Options:
   --root DIR       project root override (default: parent of src)
-  --secrets FILE   secrets JSON override (default: ../repo-steward/secrets.local.json)
+  --secrets FILE   secrets JSON file (default: GITHUB_GROWTH_SECRETS or ./secrets.local.json)
   --api-base URL   GitHub API base (default https://api.github.com; tests use a loopback stub)
   --date DATE      calendar date in Asia/Shanghai (default: today)
 
-Tokens are read only from secrets.local.json keys github_token and git_token;
-they are sent only in the Authorization header and never printed or written.
+Secrets are read from --secrets, GITHUB_GROWTH_SECRETS, ./secrets.local.json, or
+GITHUB_GROWTH_GITHUB_TOKEN + GITHUB_GROWTH_GIT_TOKEN. Tokens are sent only in
+the Authorization header and never printed or written to snapshots or logs.
 `;
 
 function parseArgs(argv) {
@@ -77,13 +75,13 @@ async function main() {
     return 0;
   }
   const root = path.resolve(opt(flags, "root", DEFAULT_ROOT));
-  const secretsPath = path.resolve(opt(flags, "secrets", DEFAULT_SECRETS));
+  const secretsSource = { explicitPath: opt(flags, "secrets", undefined), root };
   const date = opt(flags, "date", localDate(new Date()));
   if (!isValidDate(date)) fail(`invalid --date (expected YYYY-MM-DD): ${date}`);
   const apiBase = opt(flags, "api-base", undefined);
 
   if (command === "snapshot") {
-    const secrets = loadSecrets(secretsPath);
+    const secrets = loadSecrets(secretsSource);
     const result = await runSnapshot({
       projectRoot: root, githubToken: secrets.githubToken, gitToken: secrets.gitToken,
       apiBase, now: new Date(), date,
@@ -111,7 +109,7 @@ async function main() {
   }
 
   if (command === "daily") {
-    const { result, exitCode } = await runDaily({ projectRoot: root, secretsPath, apiBase });
+    const { result, exitCode } = await runDaily({ projectRoot: root, secretsSource, apiBase });
     console.log(`daily 完成：状态 ${result.status} · 退出码 ${exitCode} · 日期 ${result.date}${result.totals ? ` · Stars ${result.totals.stars} · Forks ${result.totals.forks} · 仓库 ${result.totals.repos}` : " · 无有效总量"}${result.errors_count ? ` · API 缺口 ${result.errors_count}` : ""}`);
     if (result.report_path) console.log(`报告：${result.report_path}`);
     if (result.error) console.log(`错误：${result.error}`);
@@ -139,6 +137,7 @@ async function main() {
         hypothesis: opt(flags, "hypothesis", ""),
         metric: opt(flags, "metric", "stars"),
         window_days: opt(flags, "window", "7"),
+        notes: opt(flags, "notes", ""),
         id: opt(flags, "id", undefined),
       });
       console.log(`已登记实验：${record.id} · ${record.date} · ${record.repo} · 窗口 ${record.window_days} 天`);

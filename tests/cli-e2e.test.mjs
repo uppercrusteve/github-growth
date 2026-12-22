@@ -69,10 +69,11 @@ test("CLI end-to-end over a loopback GitHub stub: snapshot, report, experiment, 
     const mdPath = path.join(root, "outbox", "2026-12-22.md");
     assert.ok(fs.readFileSync(mdPath, "utf8").includes("首次快照，无更早快照可比"));
 
-    const exp = await runNode(CLI, ["experiment", "add", "--root", root, "--date", "2026-12-22", "--repo", "alpha", "--action", "更新 README 首屏", "--hypothesis", "提升 views 到 stars 的转化", "--metric", "stars", "--window", "7"]);
+    const exp = await runNode(CLI, ["experiment", "add", "--root", root, "--date", "2026-12-22", "--repo", "alpha", "--action", "更新 README 首屏", "--hypothesis", "提升 views 到 stars 的转化", "--metric", "stars", "--window", "7", "--notes", "首屏实验"]);
     assert.equal(exp.code, 0, exp.stderr);
     assert.match(exp.stdout, /已登记实验：exp-20261222-[0-9a-f]{6}/);
     const expId = JSON.parse(fs.readFileSync(path.join(root, "experiments.jsonl"), "utf8").trim()).id;
+    assert.equal(JSON.parse(fs.readFileSync(path.join(root, "experiments.jsonl"), "utf8").trim()).notes, "首屏实验");
     const rep2 = await runNode(CLI, ["report", "--date", "2026-12-22", ...common]);
     assert.equal(rep2.code, 0, rep2.stderr);
     const md2 = fs.readFileSync(mdPath, "utf8");

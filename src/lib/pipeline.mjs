@@ -24,7 +24,7 @@ export async function runDaily(options) {
   const lines = [];
   try {
     try {
-      secrets = loadSecrets(options.secretsPath);
+      secrets = loadSecrets(options.secretsSource || { explicitPath: options.secretsPath }, { root: projectRoot });
     } catch (err) {
       errorMessage = redact(err.message, []);
       saveFailedAttempt({ date, now: started, fatal: { scope: "secrets", error: { kind: "config", message: errorMessage } } }, path.join(projectRoot, "data"));

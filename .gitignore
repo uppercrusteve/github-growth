@@ -3,5 +3,6 @@ data/
 logs/
 outbox/
 experiments.jsonl
+secrets.local.json
 *.log
 .DS_Store
