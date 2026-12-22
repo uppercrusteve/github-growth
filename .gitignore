@@ -1,0 +1,7 @@
+node_modules/
+data/
+logs/
+outbox/
+experiments.jsonl
+*.log
+.DS_Store

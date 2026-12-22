@@ -1,0 +1,16 @@
+{
+  "name": "github-growth-ledger",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Stars/forks/traffic growth ledger for owned non-fork GitHub repositories (Node built-ins only)",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\"",
+    "snapshot": "node src/cli.mjs snapshot",
+    "report": "node src/cli.mjs report",
+    "status": "node src/cli.mjs status"
+  }
+}
